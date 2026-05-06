@@ -1573,7 +1573,7 @@ git commit -m "feat: add ai script generation adapters"
 - Modify: `backend/app/models/__init__.py`
 - Test: `backend/app/tests/test_runner.py`
 
-- [ ] **Step 1: Write failing runner tests with mocked connection**
+- [x] **Step 1: Write failing runner tests with mocked connection**
 
 Create `backend/app/tests/test_runner.py`:
 
@@ -1602,7 +1602,7 @@ def test_execute_script_for_device_runs_required_function() -> None:
     assert "HQ-CORE-01" in result.logs
 ```
 
-- [ ] **Step 2: Run runner tests to verify failure**
+- [x] **Step 2: Run runner tests to verify failure**
 
 Run:
 
@@ -1613,7 +1613,7 @@ uv run pytest app/tests/test_runner.py -q
 
 Expected: FAIL because runner code does not exist.
 
-- [ ] **Step 3: Add run models and schemas**
+- [x] **Step 3: Add run models and schemas**
 
 Create `backend/app/models/run.py`:
 
@@ -1670,7 +1670,7 @@ class RunRead(BaseModel):
     ended_at: datetime | None
 ```
 
-- [ ] **Step 4: Add runner service**
+- [x] **Step 4: Add runner service**
 
 Create `backend/app/services/runner.py`:
 
@@ -1763,7 +1763,7 @@ from app.models.user import AppUser
 __all__ = ["AppUser", "Site", "Switch", "AutomationScript", "ScriptRun", "DeviceRunResult"]
 ```
 
-- [ ] **Step 5: Add run event queue**
+- [x] **Step 5: Add run event queue**
 
 Create `backend/app/services/run_events.py`:
 
@@ -1794,7 +1794,7 @@ class RunEventBus:
 run_event_bus = RunEventBus()
 ```
 
-- [ ] **Step 6: Add runs API**
+- [x] **Step 6: Add runs API**
 
 Create `backend/app/api/runs.py`:
 
@@ -1871,7 +1871,7 @@ from app.api import ai, auth, inventory, runs, scripts, secrets
 app.include_router(runs.router)
 ```
 
-- [ ] **Step 7: Run runner tests**
+- [x] **Step 7: Run runner tests**
 
 Run:
 
@@ -1882,7 +1882,7 @@ uv run pytest app/tests/test_runner.py -q
 
 Expected: PASS.
 
-- [ ] **Step 8: Commit runner foundation**
+- [x] **Step 8: Commit runner foundation**
 
 ```bash
 git add backend/app
