@@ -2332,7 +2332,7 @@ git commit -m "feat: add frontend app shell"
 - Create: `scripts/install-windows.ps1`
 - Modify: `README.md`
 
-- [ ] **Step 1: Add development launcher**
+- [x] **Step 1: Add development launcher**
 
 Create `scripts/start-dev.ps1`:
 
@@ -2345,7 +2345,7 @@ Start-Sleep -Seconds 3
 Start-Process "http://127.0.0.1:5173"
 ```
 
-- [ ] **Step 2: Add Windows install helper**
+- [x] **Step 2: Add Windows install helper**
 
 Create `scripts/install-windows.ps1`:
 
@@ -2365,7 +2365,7 @@ Pop-Location
 Write-Host "Install complete. Run scripts\start-dev.ps1 to launch the app."
 ```
 
-- [ ] **Step 3: Update README**
+- [x] **Step 3: Update README**
 
 Replace `README.md` with:
 
@@ -2398,7 +2398,7 @@ Start the local app:
 The app opens at `http://127.0.0.1:5173`.
 ```
 
-- [ ] **Step 4: Run final checks**
+- [x] **Step 4: Run final checks**
 
 Run:
 
@@ -2419,7 +2419,7 @@ npm run build
 
 Expected: tests pass and production build completes.
 
-- [ ] **Step 5: Commit launch scripts**
+- [x] **Step 5: Commit launch scripts**
 
 ```bash
 git add README.md scripts
