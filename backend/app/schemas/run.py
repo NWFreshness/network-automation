@@ -20,3 +20,13 @@ class RunRead(BaseModel):
     status: str
     started_at: datetime
     ended_at: datetime | None
+
+
+class DeviceRunResultRead(BaseModel):
+    id: int
+    run_id: int
+    switch_id: int
+    status: str
+    logs: str
+    output: str
+    error: str | None

@@ -2577,7 +2577,7 @@ git commit -m "feat: add inventory csv import export endpoints"
 - Modify: `backend/app/schemas/run.py`
 - Test: `backend/app/tests/test_runner.py`
 
-- [ ] **Step 1: Add failing concurrency selection test**
+- [x] **Step 1: Add failing concurrency selection test**
 
 Append to `backend/app/tests/test_runner.py`:
 
@@ -2590,7 +2590,7 @@ def test_resolve_targets_for_all_enabled_switches(client: TestClient, auth_heade
     assert [switch["name"] for switch in switches if switch["enabled"]] == ["enabled"]
 ```
 
-- [ ] **Step 2: Run runner test suite**
+- [x] **Step 2: Run runner test suite**
 
 Run:
 
@@ -2601,7 +2601,7 @@ uv run pytest app/tests/test_runner.py app/tests/test_inventory.py -q
 
 Expected: PASS for inventory target behavior and existing runner behavior before API expansion.
 
-- [ ] **Step 3: Add run result schemas**
+- [x] **Step 3: Add run result schemas**
 
 Append to `backend/app/schemas/run.py`:
 
@@ -2616,7 +2616,7 @@ class DeviceRunResultRead(BaseModel):
     error: str | None
 ```
 
-- [ ] **Step 4: Expand runs API to create device rows and expose results**
+- [x] **Step 4: Expand runs API to create device rows and expose results**
 
 Append to `backend/app/api/runs.py`:
 
@@ -2654,7 +2654,7 @@ Inside `create_run`, after `session.refresh(run)`, add:
     session.commit()
 ```
 
-- [ ] **Step 5: Run backend tests**
+- [x] **Step 5: Run backend tests**
 
 Run:
 
@@ -2665,7 +2665,7 @@ uv run pytest -q
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit run results**
+- [x] **Step 6: Commit run results**
 
 ```bash
 git add backend/app

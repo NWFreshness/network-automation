@@ -6,10 +6,10 @@ from app.core.database import get_session
 from app.core.secret_store import decrypt_secret
 from app.core.security import get_current_user
 from app.models.inventory import Switch
-from app.models.run import ScriptRun
+from app.models.run import DeviceRunResult, ScriptRun
 from app.models.script import AutomationScript
 from app.models.user import AppUser
-from app.schemas.run import RunCreate, RunRead
+from app.schemas.run import DeviceRunResultRead, RunCreate, RunRead
 from app.services.run_events import run_event_bus
 from app.services.script_storage import read_script_source
 
@@ -37,6 +37,22 @@ async def create_run(
     session.add(run)
     session.commit()
     session.refresh(run)
+
+    query = select(Switch)
+    if payload.all_enabled:
+        query = query.where(Switch.enabled == True)  # noqa: E712
+    elif payload.site_ids:
+        query = query.where(Switch.site_id.in_(payload.site_ids))
+    elif payload.switch_ids:
+        query = query.where(Switch.id.in_(payload.switch_ids))
+    else:
+        raise HTTPException(status_code=400, detail="Select at least one target")
+
+    targets = session.exec(query).all()
+    for switch in targets:
+        session.add(DeviceRunResult(run_id=run.id or 0, switch_id=switch.id or 0, status="pending"))
+    session.commit()
+
     await run_event_bus.publish(run.id or 0, "Run queued")
     return RunRead.model_validate(run, from_attributes=True)
 
@@ -60,3 +76,13 @@ async def run_events(
             yield f"data: {message}\n\n"
 
     return StreamingResponse(stream(), media_type="text/event-stream")
+
+
+@router.get("/{run_id}/results", response_model=list[DeviceRunResultRead])
+def run_results(
+    run_id: int,
+    session: Session = Depends(get_session),
+    _: AppUser = Depends(get_current_user),
+) -> list[DeviceRunResultRead]:
+    results = session.exec(select(DeviceRunResult).where(DeviceRunResult.run_id == run_id)).all()
+    return [DeviceRunResultRead.model_validate(result, from_attributes=True) for result in results]
