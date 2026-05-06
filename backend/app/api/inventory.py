@@ -87,6 +87,7 @@ async def import_csv(
 
     created_sites = 0
     created_switches = 0
+    skipped: list[str] = []
     for row in rows:
         site = session.exec(select(Site).where(Site.name == row.site)).first()
         if site is None:
@@ -95,17 +96,26 @@ async def import_csv(
             session.commit()
             session.refresh(site)
             created_sites += 1
-        switch = Switch(
-            site_id=site.id or 0,
-            name=row.name,
-            host=row.host,
-            description=row.description,
-            enabled=row.enabled,
+        existing = session.exec(
+            select(Switch).where(Switch.site_id == site.id, Switch.name == row.name)
+        ).first()
+        if existing is not None:
+            skipped.append(f"{row.site}/{row.name} already exists")
+            continue
+        session.add(
+            Switch(
+                site_id=site.id or 0,
+                name=row.name,
+                host=row.host,
+                description=row.description,
+                enabled=row.enabled,
+            )
         )
-        session.add(switch)
         created_switches += 1
     session.commit()
-    return InventoryImportResponse(created_sites=created_sites, created_switches=created_switches, errors=[])
+    return InventoryImportResponse(
+        created_sites=created_sites, created_switches=created_switches, errors=skipped
+    )
 
 
 @router.get("/export-csv")

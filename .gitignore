@@ -8,3 +8,9 @@ dist/
 *.db
 .env
 
+# runtime user-uploaded scripts
+backend/data/
+
+# screenshots and playwright session artifacts captured during dev
+.playwright-mcp/
+*.png

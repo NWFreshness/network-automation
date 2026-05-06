@@ -25,3 +25,12 @@ export type ScriptRun = {
   started_at: string;
   ended_at: string | null;
 };
+export type DeviceRunResult = {
+  id: number;
+  run_id: number;
+  switch_id: number;
+  status: string;
+  logs: string;
+  output: string;
+  error: string | null;
+};

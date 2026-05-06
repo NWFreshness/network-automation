@@ -1,10 +1,16 @@
+import asyncio
 import contextlib
+import json
+import sys
 import traceback
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Callable
 
 from netmiko import ConnectHandler
+
+
+SUBPROCESS_TIMEOUT_SECONDS = 300
 
 
 @dataclass(frozen=True)
@@ -73,3 +79,63 @@ def execute_script_for_device(
         if connection is not None:
             with contextlib.suppress(Exception):
                 connection.disconnect()
+
+
+async def execute_script_in_subprocess(
+    source: str,
+    target: DeviceRunTarget,
+    variables: dict[str, str],
+    username: str,
+    password: str,
+) -> DeviceRunOutcome:
+    """Run a user script in an isolated subprocess so it cannot touch parent memory."""
+    payload = json.dumps(
+        {
+            "source": source,
+            "target": {
+                "id": target.id,
+                "name": target.name,
+                "host": target.host,
+                "device_type": target.device_type,
+            },
+            "variables": variables,
+            "username": username,
+            "password": password,
+        }
+    )
+    process = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-m",
+        "app.services.runner_worker",
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(
+            process.communicate(payload.encode("utf-8")),
+            timeout=SUBPROCESS_TIMEOUT_SECONDS,
+        )
+    except asyncio.TimeoutError:
+        process.kill()
+        await process.wait()
+        return DeviceRunOutcome(
+            status="failed",
+            logs="",
+            output="",
+            error=f"Subprocess exceeded {SUBPROCESS_TIMEOUT_SECONDS}s timeout",
+        )
+    if process.returncode != 0:
+        return DeviceRunOutcome(
+            status="failed",
+            logs="",
+            output="",
+            error=stderr.decode("utf-8", errors="replace") or f"exit code {process.returncode}",
+        )
+    data = json.loads(stdout.decode("utf-8"))
+    return DeviceRunOutcome(
+        status=data["status"],
+        logs=data["logs"],
+        output=data["output"],
+        error=data["error"],
+    )

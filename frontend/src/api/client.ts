@@ -1,3 +1,18 @@
+async function extractErrorMessage(response: Response): Promise<string> {
+  const text = await response.text();
+  if (!text) return `Request failed with status ${response.status}`;
+  try {
+    const data = JSON.parse(text);
+    if (typeof data?.detail === "string") return data.detail;
+    if (Array.isArray(data?.detail)) {
+      return data.detail.map((entry: { msg?: string }) => entry.msg ?? JSON.stringify(entry)).join("; ");
+    }
+  } catch {
+    // not JSON; fall through to raw text
+  }
+  return text;
+}
+
 export class ApiClient {
   constructor(private token: string | null, private setToken: (token: string | null) => void) {}
 
@@ -11,7 +26,7 @@ export class ApiClient {
       }
     });
     if (!response.ok) {
-      throw new Error(await response.text());
+      throw new Error(await extractErrorMessage(response));
     }
     return response.json() as Promise<T>;
   }

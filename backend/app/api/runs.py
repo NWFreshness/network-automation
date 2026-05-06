@@ -1,9 +1,10 @@
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
 
 from app.core.database import get_session
-from app.core.secret_store import decrypt_secret
 from app.core.security import get_current_user
 from app.models.inventory import Switch
 from app.models.run import DeviceRunResult, ScriptRun
@@ -11,7 +12,7 @@ from app.models.script import AutomationScript
 from app.models.user import AppUser
 from app.schemas.run import DeviceRunResultRead, RunCreate, RunRead
 from app.services.run_events import run_event_bus
-from app.services.script_storage import read_script_source
+from app.services.run_orchestrator import execute_run
 
 
 router = APIRouter(prefix="/runs", tags=["runs"])
@@ -54,23 +55,36 @@ async def create_run(
     session.commit()
 
     await run_event_bus.publish(run.id or 0, "Run queued")
+    asyncio.create_task(execute_run(run.id or 0, payload.variables))
     return RunRead.model_validate(run, from_attributes=True)
 
 
 @router.get("", response_model=list[RunRead])
 def list_runs(
     session: Session = Depends(get_session),
-    _: AppUser = Depends(get_current_user),
+    current_user: AppUser = Depends(get_current_user),
 ) -> list[RunRead]:
-    runs = session.exec(select(ScriptRun)).all()
+    runs = session.exec(
+        select(ScriptRun).where(ScriptRun.user_id == current_user.id)
+    ).all()
     return [RunRead.model_validate(run, from_attributes=True) for run in runs]
+
+
+def _load_owned_run(session: Session, run_id: int, current_user: AppUser) -> ScriptRun:
+    run = session.get(ScriptRun, run_id)
+    if run is None or run.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Run not found")
+    return run
 
 
 @router.get("/{run_id}/events")
 async def run_events(
     run_id: int,
-    _: AppUser = Depends(get_current_user),
+    session: Session = Depends(get_session),
+    current_user: AppUser = Depends(get_current_user),
 ) -> StreamingResponse:
+    _load_owned_run(session, run_id, current_user)
+
     async def stream():
         async for message in run_event_bus.subscribe(run_id):
             yield f"data: {message}\n\n"
@@ -82,7 +96,8 @@ async def run_events(
 def run_results(
     run_id: int,
     session: Session = Depends(get_session),
-    _: AppUser = Depends(get_current_user),
+    current_user: AppUser = Depends(get_current_user),
 ) -> list[DeviceRunResultRead]:
+    _load_owned_run(session, run_id, current_user)
     results = session.exec(select(DeviceRunResult).where(DeviceRunResult.run_id == run_id)).all()
     return [DeviceRunResultRead.model_validate(result, from_attributes=True) for result in results]
