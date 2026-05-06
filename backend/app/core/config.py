@@ -1,6 +1,11 @@
+import os
 from functools import lru_cache
 from pathlib import Path
+
+from dotenv import load_dotenv
 from pydantic import BaseModel
+
+load_dotenv()
 
 
 class Settings(BaseModel):
@@ -14,4 +19,10 @@ class Settings(BaseModel):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return Settings(
+        database_url=os.getenv("DATABASE_URL", "sqlite:///./network_automation.db"),
+        jwt_secret=os.getenv("JWT_SECRET", "change-this-local-development-secret"),
+        jwt_algorithm=os.getenv("JWT_ALGORITHM", "HS256"),
+        access_token_minutes=int(os.getenv("ACCESS_TOKEN_MINUTES", "480")),
+        script_storage_dir=Path(os.getenv("SCRIPT_STORAGE_DIR", "data/scripts")),
+    )
