@@ -1400,7 +1400,7 @@ git commit -m "feat: add shared script library"
 - Modify: `backend/app/main.py`
 - Test: `backend/app/tests/test_ai_providers.py`
 
-- [ ] **Step 1: Write failing AI provider tests**
+- [x] **Step 1: Write failing AI provider tests**
 
 Create `backend/app/tests/test_ai_providers.py`:
 
@@ -1421,7 +1421,7 @@ def test_select_provider_rejects_unknown_provider() -> None:
         select_provider("unknown", "key")
 ```
 
-- [ ] **Step 2: Run AI tests to verify failure**
+- [x] **Step 2: Run AI tests to verify failure**
 
 Run:
 
@@ -1432,7 +1432,7 @@ uv run pytest app/tests/test_ai_providers.py -q
 
 Expected: FAIL because AI provider module does not exist.
 
-- [ ] **Step 3: Add AI schemas and providers**
+- [x] **Step 3: Add AI schemas and providers**
 
 Create `backend/app/schemas/ai.py`:
 
@@ -1499,7 +1499,7 @@ def select_provider(name: str, api_key: str) -> AiProvider:
     raise ValueError(f"Unsupported AI provider: {name}")
 ```
 
-- [ ] **Step 4: Add AI API**
+- [x] **Step 4: Add AI API**
 
 Create `backend/app/api/ai.py`:
 
@@ -1543,7 +1543,7 @@ from app.api import ai, auth, inventory, scripts, secrets
 app.include_router(ai.router)
 ```
 
-- [ ] **Step 5: Run AI tests**
+- [x] **Step 5: Run AI tests**
 
 Run:
 
@@ -1554,7 +1554,7 @@ uv run pytest app/tests/test_ai_providers.py -q
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit AI adapters**
+- [x] **Step 6: Commit AI adapters**
 
 ```bash
 git add backend/app
