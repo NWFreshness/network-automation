@@ -1911,7 +1911,7 @@ git commit -m "feat: add run orchestration foundation"
 - Create: `frontend/src/styles.css`
 - Test: `frontend/tests/app.test.tsx`
 
-- [ ] **Step 1: Create frontend package**
+- [x] **Step 1: Create frontend package**
 
 Create `frontend/package.json`:
 
@@ -2003,7 +2003,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 2: Add API client and types**
+- [x] **Step 2: Add API client and types**
 
 Create `frontend/src/api/types.ts`:
 
@@ -2076,7 +2076,7 @@ export class ApiClient {
 }
 ```
 
-- [ ] **Step 3: Add app shell**
+- [x] **Step 3: Add app shell**
 
 Create `frontend/src/main.tsx`:
 
@@ -2135,7 +2135,7 @@ export function App() {
 }
 ```
 
-- [ ] **Step 4: Add frontend components**
+- [x] **Step 4: Add frontend components**
 
 Create `frontend/src/components/Layout.tsx`:
 
@@ -2265,7 +2265,7 @@ export function RunHistory({ client: _client }: { client: ApiClient }) {
 }
 ```
 
-- [ ] **Step 5: Add app styling**
+- [x] **Step 5: Add app styling**
 
 Create `frontend/src/styles.css`:
 
@@ -2288,7 +2288,7 @@ section { max-width: 1180px; }
 h2 { margin: 0 0 16px; font-size: 24px; }
 ```
 
-- [ ] **Step 6: Add smoke test**
+- [x] **Step 6: Add smoke test**
 
 Create `frontend/tests/app.test.tsx`:
 
@@ -2305,7 +2305,7 @@ test("renders login screen when no token exists", () => {
 });
 ```
 
-- [ ] **Step 7: Run frontend tests and build**
+- [x] **Step 7: Run frontend tests and build**
 
 Run:
 
@@ -2318,7 +2318,7 @@ npm run build
 
 Expected: tests pass and production build completes.
 
-- [ ] **Step 8: Commit frontend shell**
+- [x] **Step 8: Commit frontend shell**
 
 ```bash
 git add frontend
