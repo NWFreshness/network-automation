@@ -2684,7 +2684,7 @@ git commit -m "feat: persist run device results"
 - Modify: `frontend/src/components/RunHistory.tsx`
 - Test: `frontend/tests/app.test.tsx`
 
-- [ ] **Step 1: Add API helper methods**
+- [x] **Step 1: Add API helper methods**
 
 Append methods inside `ApiClient` in `frontend/src/api/client.ts`:
 
@@ -2702,7 +2702,7 @@ Append methods inside `ApiClient` in `frontend/src/api/client.ts`:
   }
 ```
 
-- [ ] **Step 2: Replace settings screen with connected form**
+- [x] **Step 2: Replace settings screen with connected form**
 
 Replace `frontend/src/components/Settings.tsx`:
 
@@ -2750,7 +2750,7 @@ export function Settings({ client }: { client: ApiClient }) {
 }
 ```
 
-- [ ] **Step 3: Replace inventory screen with manual site/switch forms**
+- [x] **Step 3: Replace inventory screen with manual site/switch forms**
 
 Replace `frontend/src/components/Inventory.tsx`:
 
@@ -2811,7 +2811,7 @@ export function Inventory({ client }: { client: ApiClient }) {
 }
 ```
 
-- [ ] **Step 4: Run frontend validation**
+- [x] **Step 4: Run frontend validation**
 
 Run:
 
@@ -2823,7 +2823,7 @@ npm run build
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit connected frontend**
+- [x] **Step 5: Commit connected frontend**
 
 ```bash
 git add frontend
