@@ -29,3 +29,9 @@ class SwitchRead(BaseModel):
     device_type: str
     description: str | None
     enabled: bool
+
+
+class InventoryImportResponse(BaseModel):
+    created_sites: int
+    created_switches: int
+    errors: list[str]

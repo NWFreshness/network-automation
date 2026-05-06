@@ -1,11 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import Response
 from sqlmodel import Session, select
 
 from app.core.database import get_session
 from app.core.security import get_current_user
 from app.models.inventory import Site, Switch
 from app.models.user import AppUser
-from app.schemas.inventory import SiteCreate, SiteRead, SwitchCreate, SwitchRead
+from app.schemas.inventory import InventoryImportResponse, SiteCreate, SiteRead, SwitchCreate, SwitchRead
+from app.services.csv_inventory import export_switches_csv, parse_inventory_csv
 
 
 router = APIRouter(prefix="/inventory", tags=["inventory"])
@@ -70,3 +72,56 @@ def list_switches(
 ) -> list[SwitchRead]:
     switches = session.exec(select(Switch)).all()
     return [SwitchRead.model_validate(switch, from_attributes=True) for switch in switches]
+
+
+@router.post("/import-csv", response_model=InventoryImportResponse)
+async def import_csv(
+    request: Request,
+    session: Session = Depends(get_session),
+    _: AppUser = Depends(get_current_user),
+) -> InventoryImportResponse:
+    csv_text = (await request.body()).decode("utf-8")
+    rows, errors = parse_inventory_csv(csv_text)
+    if errors:
+        return InventoryImportResponse(created_sites=0, created_switches=0, errors=errors)
+
+    created_sites = 0
+    created_switches = 0
+    for row in rows:
+        site = session.exec(select(Site).where(Site.name == row.site)).first()
+        if site is None:
+            site = Site(name=row.site)
+            session.add(site)
+            session.commit()
+            session.refresh(site)
+            created_sites += 1
+        switch = Switch(
+            site_id=site.id or 0,
+            name=row.name,
+            host=row.host,
+            description=row.description,
+            enabled=row.enabled,
+        )
+        session.add(switch)
+        created_switches += 1
+    session.commit()
+    return InventoryImportResponse(created_sites=created_sites, created_switches=created_switches, errors=[])
+
+
+@router.get("/export-csv")
+def export_csv(
+    session: Session = Depends(get_session),
+    _: AppUser = Depends(get_current_user),
+) -> Response:
+    switches = session.exec(select(Switch)).all()
+    rows = [
+        {
+            "site": switch.site.name if switch.site else "",
+            "name": switch.name,
+            "host": switch.host,
+            "description": switch.description or "",
+            "enabled": switch.enabled,
+        }
+        for switch in switches
+    ]
+    return Response(content=export_switches_csv(rows), media_type="text/csv")

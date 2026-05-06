@@ -2433,7 +2433,7 @@ git commit -m "chore: add windows launch scripts"
 - Modify: `backend/app/schemas/inventory.py`
 - Test: `backend/app/tests/test_inventory.py`
 
-- [ ] **Step 1: Add failing CSV API tests**
+- [x] **Step 1: Add failing CSV API tests**
 
 Append to `backend/app/tests/test_inventory.py`:
 
@@ -2465,7 +2465,7 @@ def test_export_inventory_csv_returns_switch_rows(client: TestClient, auth_heade
     assert "HQ,HQ-CORE-01,10.0.0.10" in response.text
 ```
 
-- [ ] **Step 2: Run CSV API tests to verify failure**
+- [x] **Step 2: Run CSV API tests to verify failure**
 
 Run:
 
@@ -2476,7 +2476,7 @@ uv run pytest app/tests/test_inventory.py -q
 
 Expected: FAIL because `/inventory/import-csv` and `/inventory/export-csv` do not exist.
 
-- [ ] **Step 3: Add CSV API response schema**
+- [x] **Step 3: Add CSV API response schema**
 
 Append to `backend/app/schemas/inventory.py`:
 
@@ -2487,7 +2487,7 @@ class InventoryImportResponse(BaseModel):
     errors: list[str]
 ```
 
-- [ ] **Step 4: Add import/export endpoints**
+- [x] **Step 4: Add import/export endpoints**
 
 Append to `backend/app/api/inventory.py`:
 
@@ -2551,7 +2551,7 @@ def export_csv(
     return Response(content=export_switches_csv(rows), media_type="text/csv")
 ```
 
-- [ ] **Step 5: Run CSV API tests**
+- [x] **Step 5: Run CSV API tests**
 
 Run:
 
@@ -2562,7 +2562,7 @@ uv run pytest app/tests/test_inventory.py app/tests/test_csv_inventory.py -q
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit CSV API**
+- [x] **Step 6: Commit CSV API**
 
 ```bash
 git add backend/app
