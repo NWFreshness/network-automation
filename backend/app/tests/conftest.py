@@ -31,3 +31,10 @@ def client(session: Session) -> Generator[TestClient, None, None]:
     app.dependency_overrides[get_session] = override_session
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def auth_headers(client: TestClient) -> dict[str, str]:
+    response = client.post("/auth/register", json={"username": "alice", "password": "secret123"})
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}

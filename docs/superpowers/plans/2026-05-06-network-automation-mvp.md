@@ -105,7 +105,7 @@ README.md
 - Create: `backend/app/tests/conftest.py`
 - Create: `README.md`
 
-- [ ] **Step 1: Create backend package and dependency definition**
+- [x] **Step 1: Create backend package and dependency definition**
 
 Create `backend/pyproject.toml`:
 
@@ -150,7 +150,7 @@ Create empty package markers:
 # backend/app/__init__.py
 ```
 
-- [ ] **Step 2: Add config and database primitives**
+- [x] **Step 2: Add config and database primitives**
 
 Create `backend/app/core/config.py`:
 
@@ -198,7 +198,7 @@ def get_session() -> Generator[Session, None, None]:
         yield session
 ```
 
-- [ ] **Step 3: Add FastAPI app shell**
+- [x] **Step 3: Add FastAPI app shell**
 
 Create `backend/app/main.py`:
 
@@ -227,7 +227,7 @@ def create_app() -> FastAPI:
 app = create_app()
 ```
 
-- [ ] **Step 4: Add backend test fixture**
+- [x] **Step 4: Add backend test fixture**
 
 Create `backend/app/tests/conftest.py`:
 
@@ -254,7 +254,7 @@ Create `README.md`:
 Local Windows-friendly web app for Cisco IOS network automation with shared Netmiko scripts, per-user TACACS credentials, AI-assisted script creation, and persisted run logs.
 ```
 
-- [ ] **Step 5: Run scaffold check**
+- [x] **Step 5: Run scaffold check**
 
 Run:
 
@@ -265,7 +265,7 @@ uv run pytest -q
 
 Expected: pytest starts successfully and reports no tests collected or all tests pass.
 
-- [ ] **Step 6: Commit scaffold**
+- [x] **Step 6: Commit scaffold**
 
 ```bash
 git add backend README.md
@@ -283,7 +283,7 @@ git commit -m "chore: scaffold backend app"
 - Modify: `backend/app/main.py`
 - Test: `backend/app/tests/test_auth.py`
 
-- [ ] **Step 1: Write failing auth tests**
+- [x] **Step 1: Write failing auth tests**
 
 Create `backend/app/tests/test_auth.py`:
 
@@ -323,7 +323,7 @@ def test_create_access_token_returns_jwt() -> None:
     assert token.count(".") == 2
 ```
 
-- [ ] **Step 2: Update test fixture to use isolated SQLite**
+- [x] **Step 2: Update test fixture to use isolated SQLite**
 
 Replace `backend/app/tests/conftest.py` with:
 
@@ -363,7 +363,7 @@ def client(session: Session) -> Generator[TestClient, None, None]:
         yield test_client
 ```
 
-- [ ] **Step 3: Run auth tests to verify failure**
+- [x] **Step 3: Run auth tests to verify failure**
 
 Run:
 
@@ -374,7 +374,7 @@ uv run pytest app/tests/test_auth.py -q
 
 Expected: FAIL because auth models and services do not exist.
 
-- [ ] **Step 4: Add user model**
+- [x] **Step 4: Add user model**
 
 Create `backend/app/models/user.py`:
 
@@ -401,7 +401,7 @@ from app.models.user import AppUser
 __all__ = ["AppUser"]
 ```
 
-- [ ] **Step 5: Add security helpers**
+- [x] **Step 5: Add security helpers**
 
 Create `backend/app/core/security.py`:
 
@@ -432,7 +432,7 @@ def encode_token(subject: str) -> str:
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 ```
 
-- [ ] **Step 6: Add auth service**
+- [x] **Step 6: Add auth service**
 
 Create `backend/app/services/auth_service.py`:
 
@@ -464,7 +464,7 @@ def create_access_token(user: AppUser) -> str:
     return encode_token(str(user.id))
 ```
 
-- [ ] **Step 7: Add auth schemas and API**
+- [x] **Step 7: Add auth schemas and API**
 
 Create `backend/app/schemas/auth.py`:
 
@@ -550,7 +550,7 @@ Create `backend/app/api/__init__.py`:
 ```python
 ```
 
-- [ ] **Step 8: Run auth tests to verify pass**
+- [x] **Step 8: Run auth tests to verify pass**
 
 Run:
 
@@ -561,7 +561,7 @@ uv run pytest app/tests/test_auth.py -q
 
 Expected: PASS.
 
-- [ ] **Step 9: Commit auth**
+- [x] **Step 9: Commit auth**
 
 ```bash
 git add backend/app backend/pyproject.toml
@@ -578,7 +578,7 @@ git commit -m "feat: add local user authentication"
 - Modify: `backend/app/main.py`
 - Test: `backend/app/tests/test_secret_store.py`
 
-- [ ] **Step 1: Write failing secret storage tests**
+- [x] **Step 1: Write failing secret storage tests**
 
 Create `backend/app/tests/test_secret_store.py`:
 
@@ -607,7 +607,7 @@ def test_user_secret_fields_are_saved_encrypted(session: Session) -> None:
     assert decrypt_secret(user.encrypted_tacacs_password or "") == "network-pass"
 ```
 
-- [ ] **Step 2: Run secret tests to verify failure**
+- [x] **Step 2: Run secret tests to verify failure**
 
 Run:
 
@@ -618,7 +618,7 @@ uv run pytest app/tests/test_secret_store.py -q
 
 Expected: FAIL because `secret_store` does not exist.
 
-- [ ] **Step 3: Add secret store with Windows DPAPI and dev fallback**
+- [x] **Step 3: Add secret store with Windows DPAPI and dev fallback**
 
 Create `backend/app/core/secret_store.py`:
 
@@ -660,7 +660,7 @@ def decrypt_secret(encrypted_secret: str) -> str:
     raise ValueError("Unsupported encrypted secret format")
 ```
 
-- [ ] **Step 4: Add secret schemas and current-user dependency**
+- [x] **Step 4: Add secret schemas and current-user dependency**
 
 Create `backend/app/schemas/secrets.py`:
 
@@ -717,7 +717,7 @@ def get_current_user(
     return user
 ```
 
-- [ ] **Step 5: Add settings API**
+- [x] **Step 5: Add settings API**
 
 Create `backend/app/api/secrets.py`:
 
@@ -779,7 +779,7 @@ app.include_router(auth.router)
 app.include_router(secrets.router)
 ```
 
-- [ ] **Step 6: Run secret tests**
+- [x] **Step 6: Run secret tests**
 
 Run:
 
@@ -790,7 +790,7 @@ uv run pytest app/tests/test_secret_store.py app/tests/test_auth.py -q
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit secrets**
+- [x] **Step 7: Commit secrets**
 
 ```bash
 git add backend/app
@@ -809,7 +809,7 @@ git commit -m "feat: add encrypted user settings"
 - Test: `backend/app/tests/test_inventory.py`
 - Test: `backend/app/tests/test_csv_inventory.py`
 
-- [ ] **Step 1: Write failing inventory service tests**
+- [x] **Step 1: Write failing inventory service tests**
 
 Create `backend/app/tests/test_inventory.py`:
 
@@ -867,7 +867,7 @@ def auth_headers(client: TestClient) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 ```
 
-- [ ] **Step 2: Write failing CSV tests**
+- [x] **Step 2: Write failing CSV tests**
 
 Create `backend/app/tests/test_csv_inventory.py`:
 
@@ -899,7 +899,7 @@ def test_export_switches_csv_writes_header_and_rows() -> None:
     assert "HQ,HQ-CORE-01,10.0.0.10,Core,true" in csv_text
 ```
 
-- [ ] **Step 3: Run inventory tests to verify failure**
+- [x] **Step 3: Run inventory tests to verify failure**
 
 Run:
 
@@ -910,7 +910,7 @@ uv run pytest app/tests/test_inventory.py app/tests/test_csv_inventory.py -q
 
 Expected: FAIL because inventory code does not exist.
 
-- [ ] **Step 4: Add inventory models and schemas**
+- [x] **Step 4: Add inventory models and schemas**
 
 Create `backend/app/models/inventory.py`:
 
@@ -981,7 +981,7 @@ class SwitchRead(BaseModel):
     enabled: bool
 ```
 
-- [ ] **Step 5: Add CSV parser**
+- [x] **Step 5: Add CSV parser**
 
 Create `backend/app/services/csv_inventory.py`:
 
@@ -1042,7 +1042,7 @@ def export_switches_csv(rows: list[dict[str, object]]) -> str:
     return output.getvalue()
 ```
 
-- [ ] **Step 6: Add inventory API**
+- [x] **Step 6: Add inventory API**
 
 Create `backend/app/api/inventory.py`:
 
@@ -1131,7 +1131,7 @@ app.include_router(secrets.router)
 app.include_router(inventory.router)
 ```
 
-- [ ] **Step 7: Run inventory tests**
+- [x] **Step 7: Run inventory tests**
 
 Run:
 
@@ -1142,7 +1142,7 @@ uv run pytest app/tests/test_inventory.py app/tests/test_csv_inventory.py -q
 
 Expected: PASS.
 
-- [ ] **Step 8: Commit inventory**
+- [x] **Step 8: Commit inventory**
 
 ```bash
 git add backend/app

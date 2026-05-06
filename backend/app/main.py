@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api import auth, secrets
+from app.api import auth, inventory, secrets
 from app.core.config import get_settings
 from app.core.database import create_db_and_tables
 from app import models
@@ -11,6 +11,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title=settings.app_name)
     app.include_router(auth.router)
     app.include_router(secrets.router)
+    app.include_router(inventory.router)
 
     @app.on_event("startup")
     def on_startup() -> None:
