@@ -1161,7 +1161,7 @@ git commit -m "feat: add site and switch inventory"
 - Modify: `backend/app/models/__init__.py`
 - Test: `backend/app/tests/test_script_validator.py`
 
-- [ ] **Step 1: Write failing script validator tests**
+- [x] **Step 1: Write failing script validator tests**
 
 Create `backend/app/tests/test_script_validator.py`:
 
@@ -1194,7 +1194,7 @@ def test_validate_script_rejects_wrong_run_arguments() -> None:
         raise AssertionError("Expected validation error")
 ```
 
-- [ ] **Step 2: Run script validation tests to verify failure**
+- [x] **Step 2: Run script validation tests to verify failure**
 
 Run:
 
@@ -1205,7 +1205,7 @@ uv run pytest app/tests/test_script_validator.py -q
 
 Expected: FAIL because validator does not exist.
 
-- [ ] **Step 3: Add script validator**
+- [x] **Step 3: Add script validator**
 
 Create `backend/app/services/script_validator.py`:
 
@@ -1238,7 +1238,7 @@ def validate_script_source(source: str) -> None:
     raise ScriptValidationError("Script must define run(connection, device, variables, logger)")
 ```
 
-- [ ] **Step 4: Add script persistence model and storage**
+- [x] **Step 4: Add script persistence model and storage**
 
 Create `backend/app/models/script.py`:
 
@@ -1313,7 +1313,7 @@ from app.models.user import AppUser
 __all__ = ["AppUser", "Site", "Switch", "AutomationScript"]
 ```
 
-- [ ] **Step 5: Add scripts API**
+- [x] **Step 5: Add scripts API**
 
 Create `backend/app/api/scripts.py`:
 
@@ -1373,7 +1373,7 @@ from app.api import auth, inventory, scripts, secrets
 app.include_router(scripts.router)
 ```
 
-- [ ] **Step 6: Run script tests**
+- [x] **Step 6: Run script tests**
 
 Run:
 
@@ -1384,7 +1384,7 @@ uv run pytest app/tests/test_script_validator.py -q
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit script library**
+- [x] **Step 7: Commit script library**
 
 ```bash
 git add backend/app
